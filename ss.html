@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Speech to Sign Language</title>
+<style>
+body {
+  background-color: #111;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  padding-top: 50px;
+}
+#output {
+  font-size: 24px;
+  margin: 20px;
+}
+#sign {
+  width: 200px;
+  height: 200px;
+  border-radius: 10px;
+  background-color: #222;
+  display: block;
+  margin: 20px auto;
+  object-fit: contain;
+}
+button {
+  padding: 10px 20px;
+  font-size: 18px;
+  cursor: pointer;
+  border-radius: 8px;
+  border: none;
+  background-color: #4caf50;
+  color: white;
+}
+button:hover {
+  background-color: #45a049;
+}
+</style>
+</head>
+<body>
+
+<h1>🎙️ Real-Time Speech ➜ Sign Language</h1>
+<button id="startBtn">Start Speaking</button>
+<div id="output">Say something...</div>
+<img id="sign" src="" alt="Sign">
+
+<script>
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = new SpeechRecognition();
+recognition.continuous = false;
+recognition.interimResults = false;
+recognition.lang = "en-US";
+
+const output = document.getElementById("output");
+const sign = document.getElementById("sign");
+
+const DATASET_BASE = "datasets/asl_alphabet_train/";
+const IMAGE_EXT = ".jpg";
+const IMAGES_PER_LETTER = 5; // adjust to your dataset count
+
+function showLettersSequential(text) {
+  const letters = text.toUpperCase().replace(/[^A-Z]/g, "").split("");
+  let index = 0;
+
+  function showNext() {
+    if (index < letters.length) {
+      const letter = letters[index];
+      const imgNum = Math.floor(Math.random() * IMAGES_PER_LETTER) + 1;
+      const imgPath = `${DATASET_BASE}${letter}/${letter}${imgNum}${IMAGE_EXT}`;
+      sign.src = imgPath;
+      output.textContent = `Showing: ${letter}`;
+      index++;
+      setTimeout(showNext, 800);
+    } else {
+      output.textContent = "Say something else...";
+      sign.src = "";
+    }
+  }
+
+  showNext();
+}
+
+recognition.onresult = (event) => {
+  const text = event.results[0][0].transcript;
+  output.textContent = `You said: "${text}"`;
+  showLettersSequential(text);
+};
+
+recognition.onerror = (event) => {
+  output.textContent = "Error: " + event.error;
+};
+
+document.getElementById("startBtn").onclick = () => {
+  recognition.start();
+  output.textContent = "🎤 Listening...";
+};
+</script>
+
+</body>
+</html>
